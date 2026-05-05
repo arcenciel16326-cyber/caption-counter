@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Instagramキャプション 文字数カウンター</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F7F5F0;
+    --surface: #FFFFFF;
+    --surface2: #F0EDE6;
+    --border: #E2DDD5;
+    --text: #1A1816;
+    --text-muted: #7A756E;
+    --text-hint: #B0AB9F;
+    --accent: #1D6A4A;
+    --accent-light: #E1F5EE;
+    --warn: #BA7517;
+    --warn-light: #FAEEDA;
+    --danger: #A32D2D;
+    --danger-light: #FCEBEB;
+    --info: #185FA5;
+    --info-light: #E6F1FB;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 2.5rem 1rem;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 640px;
+  }
+
+  header {
+    margin-bottom: 2rem;
+    opacity: 0;
+    animation: fadeUp 0.5s ease forwards;
+  }
+
+  .logo-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+
+  .logo-icon {
+    width: 32px;
+    height: 32px;
+    background: var(--text);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .logo-icon svg { width: 16px; height: 16px; fill: var(--bg); }
+
+  h1 {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  .subtitle {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin-bottom: 12px;
+    opacity: 0;
+    animation: fadeUp 0.5s ease forwards;
+  }
+
+  .card:nth-child(2) { animation-delay: 0.08s; }
+  .card:nth-child(3) { animation-delay: 0.14s; }
+  .card:nth-child(4) { animation-delay: 0.20s; }
+
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 200px;
+    resize: vertical;
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--text);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  textarea:focus { border-color: var(--text-muted); }
+  textarea::placeholder { color: var(--text-hint); }
+
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .metric {
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    padding: 14px;
+    text-align: center;
+    transition: background 0.2s;
+  }
+
+  .metric-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+
+  .metric-value {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    letter-spacing: -0.03em;
+    transition: color 0.2s;
+  }
+
+  .metric-sub {
+    font-size: 10px;
+    color: var(--text-hint);
+    margin-top: 4px;
+  }
+
+  .progress-wrap {
+    margin-top: 16px;
+  }
+
+  .progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .progress-label { font-size: 12px; color: var(--text-muted); }
+  .progress-remaining { font-size: 12px; font-weight: 500; color: var(--text); font-family: 'DM Mono', monospace; }
+
+  .progress-track {
+    height: 5px;
+    background: var(--surface2);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--accent);
+    border-radius: 99px;
+    transition: width 0.25s ease, background 0.25s;
+  }
+
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+    min-height: 24px;
+  }
+
+  .badge {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 99px;
+    display: none;
+  }
+
+  .badge-info { background: var(--info-light); color: var(--info); }
+  .badge-neutral { background: var(--surface2); color: var(--text-muted); border: 1px solid var(--border); }
+  .badge-warn { background: var(--warn-light); color: var(--warn); }
+  .badge-danger { background: var(--danger-light); color: var(--danger); }
+
+  .actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+  }
+
+  button {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 8px 18px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+  }
+
+  button:hover { background: var(--surface2); }
+  button:active { transform: scale(0.97); }
+
+  button.primary {
+    background: var(--text);
+    color: var(--bg);
+    border-color: var(--text);
+  }
+
+  button.primary:hover { opacity: 0.85; }
+
+  .tip-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.5s ease 0.28s forwards;
+  }
+
+  .tip-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+  }
+
+  .tip-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+
+  .tip-row:last-child { border-bottom: none; }
+  .tip-row span:first-child { color: var(--text-muted); }
+  .tip-row span:last-child { font-weight: 500; font-family: 'DM Mono', monospace; }
+
+  footer {
+    text-align: center;
+    font-size: 11px;
+    color: var(--text-hint);
+    margin-top: 2rem;
+    opacity: 0;
+    animation: fadeUp 0.5s ease 0.35s forwards;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 480px) {
+    .metrics { grid-template-columns: repeat(3, 1fr); }
+    .metric-value { font-size: 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="logo-row">
+      <div class="logo-icon">
+        <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+          <rect x="1" y="3" width="14" height="2" rx="1"/>
+          <rect x="1" y="7" width="10" height="2" rx="1"/>
+          <rect x="1" y="11" width="12" height="2" rx="1"/>
+        </svg>
+      </div>
+      <h1>キャプション文字数カウンター</h1>
+    </div>
+    <p class="subtitle">Instagramキャプションの文字数を即座に確認できます</p>
+  </header>
+
+  <div class="card" style="animation-delay: 0.04s;">
+    <label>キャプションを貼り付け</label>
+    <textarea id="caption" placeholder="ここにキャプションをペーストしてください..."></textarea>
+
+    <div class="metrics">
+      <div class="metric">
+        <div class="metric-label">総文字数</div>
+        <div class="metric-value" id="val-total">0</div>
+        <div class="metric-sub">改行・スペース含む</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">本文文字数</div>
+        <div class="metric-value" id="val-body">0</div>
+        <div class="metric-sub">改行・スペース除く</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">ハッシュタグ除く</div>
+        <div class="metric-value" id="val-nohash">0</div>
+        <div class="metric-sub">本文のみ</div>
+      </div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-header">
+        <span class="progress-label">Instagram上限（2,200文字）</span>
+        <span class="progress-remaining" id="remaining">残り 2,200文字</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress"></div>
+      </div>
+    </div>
+
+    <div class="badges">
+      <span class="badge badge-info" id="b-hash">ハッシュタグ 0個</span>
+      <span class="badge badge-neutral" id="b-line">改行 0行</span>
+      <span class="badge badge-warn" id="b-warn">上限の80%超え</span>
+      <span class="badge badge-danger" id="b-over">上限超過！</span>
+    </div>
+
+    <div class="actions">
+      <button onclick="clearAll()">クリア</button>
+      <button class="primary" id="copy-btn" onclick="copyResult()">結果をコピー</button>
+    </div>
+  </div>
+
+  <div class="tip-card">
+    <div class="tip-title">Instagram 文字数ガイド</div>
+    <div class="tip-row"><span>キャプション上限</span><span>2,200文字</span></div>
+    <div class="tip-row"><span>最初の3行（続きを見る前）</span><span>約125文字</span></div>
+    <div class="tip-row"><span>ハッシュタグ上限</span><span>30個</span></div>
+    <div class="tip-row"><span>推奨ハッシュタグ数</span><span>3〜10個</span></div>
+  </div>
+
+  <footer>キャプションはブラウザ内のみで処理されます。外部サーバーへの送信はありません。</footer>
+
+</div>
+
+<script>
+const MAX = 2200;
+
+function update() {
+  const raw = document.getElementById('caption').value;
+
+  if (!raw) { reset(); return; }
+
+  const total = raw.length;
+  const noSpace = raw.replace(/\n/g, '').replace(/ /g, '').replace(/\u3000/g, '').length;
+  const lines = raw.split('\n');
+  const bodyLines = lines.filter(l => !l.trim().startsWith('#'));
+  const nohash = bodyLines.join('').replace(/ /g, '').replace(/\u3000/g, '').length;
+  const hashCount = lines.filter(l => l.trim().startsWith('#')).length;
+  const lineCount = lines.length;
+  const pct = Math.min(total / MAX * 100, 100);
+  const remaining = MAX - total;
+
+  document.getElementById('val-total').textContent = total.toLocaleString();
+  document.getElementById('val-body').textContent = noSpace.toLocaleString();
+  document.getElementById('val-nohash').textContent = nohash.toLocaleString();
+  document.getElementById('remaining').textContent =
+    remaining >= 0 ? '残り ' + remaining.toLocaleString() + '文字' : '超過 ' + Math.abs(remaining).toLocaleString() + '文字';
+
+  const fill = document.getElementById('progress');
+  fill.style.width = pct + '%';
+  fill.style.background = pct >= 100 ? '#A32D2D' : pct >= 80 ? '#BA7517' : '#1D6A4A';
+
+  show('b-hash', hashCount > 0, 'ハッシュタグ ' + hashCount + '個');
+  show('b-line', true, '改行 ' + lineCount + '行');
+  show('b-warn', pct >= 80 && pct < 100);
+  show('b-over', pct >= 100);
+}
+
+function show(id, visible, text) {
+  const el = document.getElementById(id);
+  el.style.display = visible ? 'inline-block' : 'none';
+  if (text) el.textContent = text;
+}
+
+function reset() {
+  ['val-total','val-body','val-nohash'].forEach(id => document.getElementById(id).textContent = '0');
+  document.getElementById('remaining').textContent = '残り 2,200文字';
+  document.getElementById('progress').style.width = '0%';
+  document.getElementById('progress').style.background = '#1D6A4A';
+  ['b-hash','b-line','b-warn','b-over'].forEach(id => document.getElementById(id).style.display = 'none');
+}
+
+function clearAll() {
+  document.getElementById('caption').value = '';
+  reset();
+}
+
+function copyResult() {
+  const t = document.getElementById('val-total').textContent;
+  const b = document.getElementById('val-body').textContent;
+  const n = document.getElementById('val-nohash').textContent;
+  const text = `総文字数: ${t}\n本文文字数（改行・スペース除く）: ${b}\nハッシュタグ除く本文: ${n}`;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = 'コピー完了！';
+    setTimeout(() => btn.textContent = '結果をコピー', 2000);
+  });
+}
+
+document.getElementById('caption').addEventListener('input', update);
+</script>
+</body>
+</html>
